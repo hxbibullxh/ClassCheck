@@ -82,11 +82,12 @@ Deno.serve(async (req) => {
       radius_m: number;
       max_accuracy_m: number;
       max_location_age_seconds: number;
+      demo_mode: boolean;
       courses: { course_code: string; lecturer_id: string };
     }>("class_sessions", {
       select:
         "id,course_id,classroom_id,status,starts_at,ends_at,radius_m," +
-        "max_accuracy_m,max_location_age_seconds,courses!inner(course_code,lecturer_id)",
+        "max_accuracy_m,max_location_age_seconds,demo_mode,courses!inner(course_code,lecturer_id)",
       id: `eq.${sessionId}`,
     });
 
@@ -145,50 +146,62 @@ Deno.serve(async (req) => {
       );
     }
 
-    const capturedAtMs = location.capturedAt.getTime();
-    const ageMs = now - capturedAtMs;
-    if (ageMs > session.max_location_age_seconds * 1000 || ageMs < -MAX_LOCATION_CLOCK_SKEW_MS) {
-      throw new ApiError(
-        "STALE_LOCATION",
-        "Your location reading is too old. Capture your location again and resubmit.",
-        422,
-        true,
+    // Simulation mode (ADR-019) skips the location-based validations while
+    // keeping every identity, enrolment, QR and rate-limit check. The recorded
+    // distance is a simulated 0 metres; the reported fix is still shape-checked.
+    let distanceM: number;
+    let recordedAccuracyM: number;
+    if (session.demo_mode) {
+      distanceM = 0;
+      recordedAccuracyM = 0;
+    } else {
+      const capturedAtMs = location.capturedAt.getTime();
+      const ageMs = now - capturedAtMs;
+      if (ageMs > session.max_location_age_seconds * 1000 || ageMs < -MAX_LOCATION_CLOCK_SKEW_MS) {
+        throw new ApiError(
+          "STALE_LOCATION",
+          "Your location reading is too old. Capture your location again and resubmit.",
+          422,
+          true,
+        );
+      }
+
+      if (location.accuracyM > session.max_accuracy_m) {
+        throw new ApiError(
+          "LOW_LOCATION_ACCURACY",
+          "Your location reading is not accurate enough. Move to a clearer area and try again.",
+          422,
+          true,
+        );
+      }
+
+      const classroomRows = await dbSelect<{ latitude: number; longitude: number }>("classrooms", {
+        select: "latitude,longitude",
+        id: `eq.${session.classroom_id}`,
+      });
+      const classroom = classroomRows[0];
+
+      if (!classroom) {
+        throw new ApiError("INTERNAL_ERROR", "The check-in could not be processed.", 500, true);
+      }
+
+      distanceM = haversineMeters(
+        location.latitude,
+        location.longitude,
+        classroom.latitude,
+        classroom.longitude,
       );
-    }
 
-    if (location.accuracyM > session.max_accuracy_m) {
-      throw new ApiError(
-        "LOW_LOCATION_ACCURACY",
-        "Your location reading is not accurate enough. Move to a clearer area and try again.",
-        422,
-        true,
-      );
-    }
+      if (distanceM > session.radius_m) {
+        throw new ApiError(
+          "OUTSIDE_RADIUS",
+          "You appear to be outside the allowed classroom area. Move closer and try again, or contact your lecturer.",
+          422,
+          true,
+        );
+      }
 
-    const classroomRows = await dbSelect<{ latitude: number; longitude: number }>("classrooms", {
-      select: "latitude,longitude",
-      id: `eq.${session.classroom_id}`,
-    });
-    const classroom = classroomRows[0];
-
-    if (!classroom) {
-      throw new ApiError("INTERNAL_ERROR", "The check-in could not be processed.", 500, true);
-    }
-
-    const distanceM = haversineMeters(
-      location.latitude,
-      location.longitude,
-      classroom.latitude,
-      classroom.longitude,
-    );
-
-    if (distanceM > session.radius_m) {
-      throw new ApiError(
-        "OUTSIDE_RADIUS",
-        "You appear to be outside the allowed classroom area. Move closer and try again, or contact your lecturer.",
-        422,
-        true,
-      );
+      recordedAccuracyM = Number(location.accuracyM.toFixed(2));
     }
 
     let recorded: unknown;
@@ -197,7 +210,7 @@ Deno.serve(async (req) => {
         p_session_id: sessionId,
         p_student_id: student.id,
         p_distance_m: Number(distanceM.toFixed(2)),
-        p_accuracy_m: Number(location.accuracyM.toFixed(2)),
+        p_accuracy_m: recordedAccuracyM,
         p_location_captured_at: location.capturedAt.toISOString(),
         p_idempotency_key: idempotencyKey,
       });
@@ -231,7 +244,10 @@ Deno.serve(async (req) => {
         course_code: session.courses.course_code,
         checked_in_at: row.checked_in_at,
         distance_m: Number(distanceM.toFixed(1)),
-        message: "Attendance recorded successfully.",
+        demo_mode: session.demo_mode,
+        message: session.demo_mode
+          ? "Attendance recorded (simulation mode: the location check was skipped)."
+          : "Attendance recorded successfully.",
       },
       id,
       201,

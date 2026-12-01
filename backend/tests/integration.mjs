@@ -1001,6 +1001,79 @@ async function main() {
     check("V9", "test harness restored the original classroom pin", false, "no snapshot");
   }
 
+  // -------------------------------------------------------- simulation mode
+  const simulationCreated = await fn("create-session", {
+    token: lecturer,
+    body: {
+      course_id: SEED.course1,
+      classroom_id: SEED.classroom1,
+      starts_at: new Date(Date.now() - 60_000).toISOString(),
+      ends_at: new Date(Date.now() + 30 * 60_000).toISOString(),
+      radius_m: 1000,
+      max_accuracy_m: 250,
+      demo_mode: true,
+      open_now: true,
+    },
+  });
+  const simBody = expect("S1", "a simulation session is created and opened", simulationCreated, 201);
+  check("S2", "the created session reports demo_mode true", simBody?.data?.demo_mode === true);
+
+  const simId = simBody?.data?.session_id;
+  const simToken = simBody?.data?.qr_url ? qrToken(simBody.data.qr_url) : null;
+  if (simId && simToken) {
+    const simCheckIn = await fn("check-in", {
+      body: checkInBody(simToken, simId, {
+        location: location({
+          // ~5.5 km from the pin, accuracy far above the threshold, and older
+          // than the staleness window. A non-demo session rejects all three.
+          latitude: classroomLatitude + 0.05,
+          longitude: classroomLongitude - 0.05,
+          accuracy_m: 900,
+          captured_at: new Date(Date.now() - 10 * 60_000).toISOString(),
+        }),
+      }),
+    });
+    const simIn = expect(
+      "S3",
+      "simulation mode accepts a far, stale, coarse check-in",
+      simCheckIn,
+      201,
+    );
+    check(
+      "S4",
+      "the simulated receipt reports zero distance and demo_mode",
+      simIn?.data?.distance_m === 0 && simIn?.data?.demo_mode === true,
+      `distance=${simIn?.data?.distance_m}`,
+    );
+  } else {
+    check("S3", "simulation mode accepts a far, stale, coarse check-in", false, "no token issued");
+    check("S4", "the simulated receipt reports zero distance and demo_mode", false);
+  }
+
+  const defaultCreated = await fn("create-session", {
+    token: lecturer,
+    body: {
+      course_id: SEED.course1,
+      classroom_id: SEED.classroom1,
+      starts_at: new Date(Date.now() - 60_000).toISOString(),
+      ends_at: new Date(Date.now() + 15 * 60_000).toISOString(),
+      radius_m: 100,
+      max_accuracy_m: 50,
+      open_now: true,
+    },
+  });
+  const defaultBody = expect(
+    "S5",
+    "a session without the flag is created with the default window",
+    defaultCreated,
+    201,
+  );
+  check(
+    "S6",
+    "a session defaults to demo_mode false",
+    defaultBody?.data?.demo_mode === false,
+  );
+
   // --------------------------------------------------------------- summary
   console.log(`\n${results.length - failed}/${results.length} checks passed.`);
   if (failed > 0) {

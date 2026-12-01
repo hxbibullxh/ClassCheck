@@ -114,6 +114,11 @@ docker start supabase_edge_runtime_classcheck
 
 The checked-in seed deliberately stays synthetic. For the presentation, `scripts/start-local.ps1` reads the laptop's Windows Location Services fix and updates the live `classrooms` row (default radius `1000 m`, maximum accuracy `250 m`). Pass `-Latitude`, `-Longitude`, `-RadiusM` and `-MaxAccuracyM` for another venue. Never publish a real venue's coordinates in the report.
 
+For classroom demos where venue GPS is unreliable (hotspot networking, cold GPS
+fixes), tick **Simulation mode** on the new-session form (ADR-019). Check-in then
+skips only the location validations — QR, identity, enrolment and rate limits still
+apply — and records a simulated distance of 0 m. Untick the box for a real venue check.
+
 **Current verified demo state:** classroom `88888888-8888-4888-8888-888888888888` was pinned to the laptop's Windows Location Services fix (stored only in the local database, not reproduced here), radius `1000 m`, maximum accuracy `250 m`; the Windows fix reported about `212 m` accuracy. A real phone check-in was recorded on 30 November 2026.
 
 ## 8. Verified artifacts
@@ -243,6 +248,11 @@ The page works on the laptop too, but only when the laptop has a good Windows
 Location fix. The phone's GPS is the trustworthy source; the reading is stored
 once as the hall's pin and audited, never as a student location.
 
+> Note: browser location is blocked on plain-HTTP LAN origins, so use the phone's
+> Chrome flag (`chrome://flags` → *Unsafely treat insecure origin as secure* →
+> `http://<LAN_IP>:3000`), or run the HTTPS tunnel script for this step, or simply
+> tick **Simulation mode** on the new-session form and skip anchoring altogether.
+
 ### Phone setup (Android, offline LAN)
 
 1. Connect the phone to the **same Wi-Fi** as the laptop. Turn off mobile data if the phone prefers it.
@@ -272,7 +282,7 @@ The APK is built for the current LAN host. If you rerun the script after a netwo
 | Phone gets `ERR_CONNECTION_REFUSED` | Confirm the printed LAN IP, same subnet, and the Windows Firewall prompt. |
 | QR says expired | Press **Refresh code** on the session page. Codes last 5 minutes. |
 | APK says the link is invalid | You are using an APK from an older run; download the APK URL printed by the current script. |
-| `OUTSIDE_RADIUS` | The phone is outside the pin's radius. Re-anchor via the portal's **Set hall location** page on the phone, or rerun the script with the correct coordinates. |
+| `OUTSIDE_RADIUS` | The phone is outside the pin's radius. Re-anchor via the portal's **Set hall location** page, rerun the script with the correct coordinates, or create the next session with **Simulation mode** ticked. |
 | `LOW_LOCATION_ACCURACY` | Move near a window or outdoors, or rerun with `-MaxAccuracyM 250`. |
 | Portal build fails offline | `node_modules` is missing; run `npm ci` once while online, then rerun. |
 | Gradle build fails offline | Gradle cache is incomplete; run once with `-AllowOnlineBuild`, then go back offline. |
@@ -373,7 +383,7 @@ If the phone has no Google Play Services, the Code Scanner may not open. Use the
 | Edge Functions return 503 | `docker restart supabase_edge_runtime_classcheck`, wait 10 s, retry. The startup script also restarts it after wiring the QR base. |
 | QR says expired | Press **Refresh code** on the session page. Codes last 5 minutes. |
 | APK says the link is invalid | You are using an APK from an older run; download the APK URL printed by the current script. |
-| `OUTSIDE_RADIUS` | The phone is outside the pin's radius. Re-anchor via the portal's **Set hall location** page on the phone, or rerun the script with the venue's coordinates. |
+| `OUTSIDE_RADIUS` | The phone is outside the pin's radius. Re-anchor via the portal's **Set hall location** page, rerun the script with the venue's coordinates, or create the next session with **Simulation mode** ticked. |
 | `LOW_LOCATION_ACCURACY` | Move near a window or outdoors, or rerun with `-MaxAccuracyM 250`. |
 | Tunnel URL stops working | The laptop slept or a process stopped. Rerun the script; URLs and the APK download change. |
 | Portal works but the API does not | Check `https://<api-url>/auth/v1/health`; rerun the script if it is not 200. |

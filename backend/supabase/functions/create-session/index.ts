@@ -87,6 +87,7 @@ Deno.serve(async (req) => {
       ends_at: endsAt.toISOString(),
       radius_m: radiusM,
       max_accuracy_m: maxAccuracyM,
+      demo_mode: optionalBoolean(body.demo_mode),
       status: "draft",
     }, "*,courses!inner(id,course_code,title,lecturer_id)");
 
@@ -125,6 +126,7 @@ Deno.serve(async (req) => {
         ends_at: inserted.ends_at,
         radius_m: radiusM,
         max_accuracy_m: maxAccuracyM,
+        demo_mode: inserted.demo_mode,
       },
       id,
       201,

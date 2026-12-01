@@ -35,6 +35,7 @@ export async function createSessionAction(
   const accuracy = asNumber(formData.get("max_accuracy_m"));
   const intent = String(formData.get("intent") ?? "draft");
   const openNow = intent === "open";
+  const demoMode = String(formData.get("demo_mode") ?? "") === "true";
 
   const fieldErrors: Record<string, string> = {};
 
@@ -101,6 +102,7 @@ export async function createSessionAction(
         ends_at: endsAt.toISOString(),
         radius_m: radius,
         max_accuracy_m: accuracy,
+        demo_mode: demoMode,
         open_now: openNow,
       },
     });

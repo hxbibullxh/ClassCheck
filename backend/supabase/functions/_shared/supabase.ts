@@ -41,6 +41,7 @@ export type SessionRow = {
   radius_m: number;
   max_accuracy_m: number;
   max_location_age_seconds: number;
+  demo_mode: boolean;
   status: "draft" | "open" | "closed";
   opened_at: string | null;
   closed_at: string | null;

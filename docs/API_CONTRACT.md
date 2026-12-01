@@ -57,7 +57,7 @@ Request:
 }
 ```
 
-Rules: authenticated lecturer must own course or be admin; classroom active; `ends_at > starts_at`; radius 10–1000 m; accuracy threshold within configured bounds. The server obtains `created_by` from auth claims, never from request body.
+Rules: authenticated lecturer must own course or be admin; classroom active; `ends_at > starts_at`; radius 10–1000 m; accuracy threshold within configured bounds. The server obtains `created_by` from auth claims, never from request body. An optional `"demo_mode": true` marks the session as a classroom simulation (see ADR-019): check-in then skips only the location validations; identity, enrolment, QR and rate limits still apply. Omitted or `false` keeps the full geofence. The response includes `demo_mode`.
 
 ## 4. Open / refresh session
 
@@ -135,6 +135,8 @@ Server validation order:
 10. Reject if distance exceeds session radius.
 11. Insert attendance using server time and unique `(session_id, student_id)` constraint. Handle unique conflict as duplicate.
 12. Return server-confirmed receipt.
+
+For a session created with `demo_mode` (ADR-019), steps 7–10 are skipped and the stored/reported distance is a simulated `0` m; the receipt `message` states that the location check was skipped. Steps 1–6 and 11–12 are unchanged.
 
 Success `201`:
 ```json

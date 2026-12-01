@@ -109,3 +109,9 @@
 **Status:** Accepted (extends ADR-014)  
 **Decision:** Add a lecturer-portal page (`/venue`, backend function `set-classroom`) that takes one foreground location reading from the device that opened the page and re-anchors the demo classroom, with radius and accuracy thresholds, writing a `classroom_location_updated` audit entry. The reading is used once for the pin and is never stored as a student location.  
 **Reason:** The laptop has no GPS receiver, and on a phone hotspot Windows Location Services degrades to a region-level estimate (observed ±200 km), which mis-anchors the hall and makes genuine check-ins fail with `OUTSIDE_RADIUS`. When the laptop is tethered to the phone, the phone is co-located with the laptop, so the phone's GPS is the most accurate available anchor. Manual `-Latitude`/`-Longitude` and Windows Location Services remain as alternatives.
+
+## ADR-019 — Session-scoped simulation mode skips only the location checks
+
+**Status:** Accepted for classroom demos (default off)  
+**Decision:** Add `class_sessions.demo_mode` (migration `0003_session_demo_mode.sql`). The lecturer opts in per session via a checkbox on the new-session form. When enabled, `check-in` skips the location-based validations (staleness, accuracy, radius) but keeps every identity, enrolment, QR, window and rate-limit check; the recorded row stores a simulated distance of 0 metres and the receipt states that the location check was skipped. The flag is server-side only and is never trusted from a client claim.  
+**Reason:** In a classroom demonstration the student device, the anchor and the network conditions vary more than the 1 km geofence can tolerate (cold GPS fixes, Wi-Fi positioning, hotspot NAT). The assessment must demonstrate the QR, identity, enrolment and database flow working end-to-end without being blocked by venue physics. The geofence remains the default for real attendance and returns as soon as the flag is unticked.

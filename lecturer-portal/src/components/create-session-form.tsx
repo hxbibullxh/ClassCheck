@@ -61,6 +61,27 @@ export function CreateSessionForm({
       )}
 
       <div className="grid gap-5 sm:grid-cols-2">
+        <div className="sm:col-span-2 rounded-xl border border-line bg-mist/50 px-4 py-3">
+          <label htmlFor="demo_mode" className="flex cursor-pointer items-start gap-3">
+            <input
+              id="demo_mode"
+              name="demo_mode"
+              type="checkbox"
+              value="true"
+              className="mt-0.5 h-4 w-4 accent-accent-500"
+              disabled={pending}
+            />
+            <span>
+              <span className="text-sm font-semibold text-ink-950">Simulation mode</span>
+              <span className="mt-0.5 block text-[13px] leading-5 text-slate-500">
+                Demo only: check-in skips the location check (distance, accuracy and
+                freshness) but still verifies the QR code, identity and enrolment. Recorded
+                distance shows 0 m. Untick it for a real venue check.
+              </span>
+            </span>
+          </label>
+        </div>
+
         <div className="sm:col-span-2">
           <label htmlFor="course_id" className="label">
             Course
