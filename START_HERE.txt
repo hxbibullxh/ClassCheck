@@ -1,0 +1,9 @@
+CLASSCHECK — START HERE
+
+1) Open this folder in your coding agent.
+2) Paste MASTER_BUILD_PROMPT.md as the initial prompt.
+3) Tell the agent: "Read all required files and build the complete MVP in this workspace. Do not stop at planning."
+4) The agent must read AGENTS.md, use-skill.md, to-do.md and docs/ before writing code.
+5) Configure credentials only in local environment variables / Supabase secrets.
+
+The package contains the original MIU-SEN-301 lecture note and the ClassCheck project blueprint under reference/.

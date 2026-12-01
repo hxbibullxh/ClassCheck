@@ -1,0 +1,20 @@
+ClassCheck public presentation tunnel verification
+Date: 2026-11-27 (local time, UTC+01:00)
+Build: ClassCheck-1.0.0-demo-debug.apk, SHA-256 F6A11A77FC8234F776BA87C11011C04191A61AFCFFB87A691948409DE2317FB8, 12,589,960 bytes
+Portal: https://modern-gig-possibly-deviation.trycloudflare.com -> http://127.0.0.1:3000
+API: https://normal-flow-seas-deliver.trycloudflare.com -> http://127.0.0.1:55321
+Classroom: 8.9872899, 7.6725964, radius 1000 m, maximum accuracy 100 m
+
+Checks:
+1. GET {portal}/sign-in -> 200
+2. GET {api}/auth/v1/health -> 200
+3. HEAD {portal}/ClassCheck-demo.apk -> 200, media type application/vnd.android.package-archive, 12589960 bytes
+4. GET {portal}/check-in?session=538cc6af-a75d-459f-b8f6-2f41affd1707&token=<redacted> -> 200, course title present: True
+5. POST {api}/functions/v1/check-in with demo.student02 / MIU/SE/DEMO002 at the classroom point, accuracy 20 m -> 201
+   Response: {"success":true,"data":{"status":"RECORDED","attendance_id":"b2d28eb4-e2c4-4017-a3e9-f9c193825465","receipt_code":"650ce1c65cbfe400","course_code":"MIU-SEN-301","checked_in_at":"2026-11-27T21:20:20.706609+00:00","distance_m":0,"message":"Attendance recorded successfully."},"request_id":"2d7700c9-a662-4711-a17f-b27e493a1b99"}
+6. Database row: present|demo.student02|538cc6af-a75d-459f-b8f6-2f41affd1707|2026-11-27 21:20:20
+
+Notes:
+- The URLs above are temporary Cloudflare quick tunnels. They stop working when the tunnels or portal stop and change on every restart.
+- The QR token used for this check was allowed to expire after the test. The session remains open for the demonstration.
+- This verifies the public HTTPS path and the real server geofence. It is not a physical-device GPS accuracy test.

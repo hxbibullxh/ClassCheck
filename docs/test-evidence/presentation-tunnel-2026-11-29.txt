@@ -1,0 +1,28 @@
+ClassCheck public presentation tunnel verification
+Date: 2026-11-29 (local time, UTC+01:00)
+Build: ClassCheck-1.0.0-demo-debug.apk, SHA-256 C5357FB9AE9FBFFDFED5A562F8E0071301AC4582047DEF3B8E01BFE6180E241C, 12,550,422 bytes
+Portal: https://tone-wheat-england-turbo.trycloudflare.com -> http://127.0.0.1:3000
+API: https://hospitality-cameras-includes-installed.trycloudflare.com -> http://127.0.0.1:55321
+Classroom: 8.9872899, 7.6725964, radius 1000 m, maximum accuracy 100 m
+
+Checks:
+1. GET {portal}/sign-in -> 200
+2. GET {api}/auth/v1/health -> 200
+3. HEAD {portal}/ClassCheck-demo.apk -> 200, media type application/vnd.android.package-archive, 12550422 bytes
+4. POST {api}/auth/v1/token?grant_type=password for lecturer@classcheck.demo -> 200, access token returned
+5. Browser form sign-in at http://127.0.0.1:3000/sign-in -> 303 redirect to /dashboard, session cookie set, dashboard rendered
+6. GET {portal}/check-in?session=79433c1b-aab7-44d4-8231-5524f5605a01&token=<redacted> -> 200, course title present: True
+7. POST {api}/functions/v1/check-in with demo.student02 / MIU/SE/DEMO002 at the classroom point, accuracy 20 m -> 201
+   Response: {"success":true,"data":{"status":"RECORDED","attendance_id":"8273693b-6d57-4743-89c5-53029fcd74e6","receipt_code":"2fa27e5b3c28cea6","course_code":"MIU-SEN-301","checked_in_at":"2026-11-29T18:58:03.586979+00:00","distance_m":0,"message":"Attendance recorded successfully."},"request_id":"a53debb1-15e1-4dec-84ac-2763c5cd6621"}
+8. Database row: present|demo.student02|79433c1b-aab7-44d4-8231-5524f5605a01|2026-11-29 18:58:03
+
+Automated suites on the same run:
+- Portal typecheck, lint and unit tests: PASS, 23/23 tests; docs/test-evidence/portal-checks-2026-11-29.txt
+- Playwright end-to-end: 8/8 PASS, exit 0; docs/test-evidence/playwright-e2e-2026-11-29.log
+- APK build: BUILD SUCCESSFUL; docs/test-evidence/android-assemble-online-2026-11-29.log
+
+Notes:
+- The URLs above are temporary Cloudflare quick tunnels. They stop working when the tunnels or portal stop and change on every restart.
+- The QR token used for this check was allowed to expire after the test. The session remains open for the demonstration.
+- The Playwright check-in test reads the live demo classroom coordinates from the local database, so it follows the presentation venue instead of a hardcoded seed point.
+- This verifies the public HTTPS path and the real server geofence. It is not a physical-device GPS accuracy, camera or lifecycle test.

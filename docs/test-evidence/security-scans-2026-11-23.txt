@@ -1,0 +1,18 @@
+﻿ClassCheck security scans
+Date: 2026-11-23T17:44:00.5815288+01:00
+APK service-role literal hits: 0 (expected 0)
+APK JWT literals found: 1
+APK embedded JWT: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0
+Web production bundle service-role hits: 0 (expected 0)
+Client source service-role key hits: 0 (expected 0)
+
+Merged APK permissions:
+package: com.classcheck.app
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.ACCESS_FINE_LOCATION'
+uses-permission: name='android.permission.ACCESS_COARSE_LOCATION'
+permission: com.classcheck.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='com.classcheck.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+
+Background-location permission present: 0 (expected 0)

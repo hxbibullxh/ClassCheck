@@ -1,0 +1,77 @@
+﻿# NOTE: exact venue coordinates redacted before publication; raw log retained locally in .run/.
+ClassCheck backend integration run
+Target: http://127.0.0.1:55321
+Started: 2026-12-01T01:54:08.521Z
+
+PASS  H0   Supabase auth health endpoint responds  [status=200]
+PASS  H0b  Test classroom centre loaded from the live database  [lat=<venue-lat> lon=<venue-lon>]
+PASS  A0   All six demo accounts can sign in
+PASS  A1   create-session without a token is rejected  [status=401 code=UNAUTHENTICATED]
+PASS  A2   create-session with a student token is rejected  [status=403 code=FORBIDDEN]
+PASS  A3   lecturer cannot create a session for another lecturer's course  [status=403 code=FORBIDDEN]
+PASS  A4   lecturer creates and opens a session  [status=201]
+PASS  A5   session creation returns an open session with a 128-bit+ token URL  [token_length=43]
+PASS  A6   another lecturer cannot open this session  [status=403 code=FORBIDDEN]
+PASS  A7   student cannot load the lecturer register  [status=403 code=FORBIDDEN]
+PASS  A8   student cannot export the lecturer CSV  [status=403 code=FORBIDDEN]
+PASS  Q1   valid QR preview returns the public session summary  [status=200]
+PASS  Q2   preview exposes only the minimal session fields  [course_code=MIU-SEN-301]
+PASS  Q3   unknown QR token is rejected by preview  [status=422 code=INVALID_OR_EXPIRED_QR]
+PASS  Q4   lecturer refreshes the QR token  [status=200]
+PASS  Q5   refresh returns a different token  [new_length=43]
+PASS  Q6   revoked token is rejected by preview  [status=422 code=INVALID_OR_EXPIRED_QR]
+PASS  Q7   revoked token cannot be used to check in  [status=422 code=INVALID_OR_EXPIRED_QR]
+PASS  Q8   tokens are stored only as SHA-256 hashes  [rows=2]
+PASS  Q9   refresh revokes the previous token atomically
+PASS  C1   enrolled student inside the radius is recorded  [status=201]
+PASS  C2   success response carries a receipt and server distance  [distance_m=0]
+PASS  C3   duplicate check-in returns ALREADY_RECORDED  [status=409 code=ALREADY_RECORDED]
+PASS  C4   malformed QR token shape is rejected  [status=400 code=INVALID_REQUEST]
+PASS  C5   unknown well-formed QR token is rejected  [status=422 code=INVALID_OR_EXPIRED_QR]
+PASS  C6   stale location reading is rejected  [status=422 code=STALE_LOCATION]
+PASS  C7   imprecise location reading is rejected  [status=422 code=LOW_LOCATION_ACCURACY]
+PASS  C8   location outside the radius is rejected  [status=422 code=OUTSIDE_RADIUS]
+PASS  C9   unknown username/registration pair is rejected generically  [status=403 code=IDENTITY_OR_ENROLMENT_INVALID]
+PASS  C10  registration number that does not belong to the username is rejected  [status=403 code=IDENTITY_OR_ENROLMENT_INVALID]
+PASS  C11  student outside the course roster is rejected  [status=403 code=IDENTITY_OR_ENROLMENT_INVALID]
+PASS  C12  invalid latitude is rejected before attendance  [status=400 code=INVALID_REQUEST]
+PASS  C13  second enrolled student is recorded  [status=201]
+PASS  W1   session opened ahead of its start window  [status=201]
+PASS  W2   check-in before the session start is rejected  [status=409 code=SESSION_CLOSED]
+PASS  W6   session created for the after-end case  [status=201]
+PASS  W7   test harness moved the session end into the past  [status=204]
+PASS  W8   check-in after the session end is rejected  [status=409 code=SESSION_CLOSED]
+PASS  W9   after-end rejection created no attendance row  [rows=0]
+PASS  W3   lecturer closes the session  [status=200]
+PASS  W4   check-in after closure returns SESSION_CLOSED  [status=409 code=SESSION_CLOSED]
+PASS  W5   closing revokes the session QR token  [status=422 code=INVALID_OR_EXPIRED_QR]
+PASS  CC1  session created for the concurrent-duplicate case  [status=201]
+PASS  CC2  two simultaneous submissions produce exactly one attendance row  [statuses=201,409 codes=ALREADY_RECORDED]
+PASS  CC3  concurrent duplicate leaves a single database row  [rows=1]
+PASS  Q10  session created for the token-expiry case  [status=201]
+PASS  Q11  test harness expired the active token in the database  [status=204]
+PASS  Q12  time-expired token is rejected by preview  [status=422 code=INVALID_OR_EXPIRED_QR]
+PASS  Q13  time-expired token cannot be used to check in  [status=422 code=INVALID_OR_EXPIRED_QR]
+PASS  Q14  expired token created no attendance row  [rows=0]
+PASS  R1   lecturer loads the session register  [status=200]
+PASS  R2   register lists both enrolled students as present  [enrolled=2 checked_in=2]
+PASS  R3   register rows contain server distance but no coordinates
+PASS  R4   lecturer CSV export contains session rows  [bytes=359]
+PASS  R5   CSV uses an attachment filename  [attachment; filename="classcheck-MIU-SEN-301-94dc8985-3015-4987-9d1a-f4edc78715d5.csv"]
+PASS  R6   another lecturer cannot read the register  [status=403 code=FORBIDDEN]
+PASS  R7   another lecturer cannot export the CSV  [status=403 code=FORBIDDEN]
+PASS  R8   admin can read any session register  [status=200]
+PASS  L1   student tokens cannot read class_sessions directly  [status=200 rows=0]
+PASS  L2   student tokens cannot read attendance rows directly  [status=200 rows=0]
+PASS  L3   lecturer cannot see another lecturer's sessions through PostgREST  [rows=0]
+PASS  L4   lecturer sees only their own sessions  [rows=64]
+PASS  L5   admin sees all sessions  [rows=64]
+PASS  L6   QR token table is not readable by students  [status=200 rows=0]
+PASS  H1   attendance rows contain no latitude/longitude columns  [columns=12]
+PASS  H2   attendance stores rounded distance and accuracy only
+PASS  H3   each attendance row has a unique receipt code
+PASS  H4   audit log records create/open/refresh/close actions  [actions=session_created,session_qr_refreshed,session_closed]
+
+68/68 checks passed.
+Finished: 2026-12-01T01:54:11.613Z
+
