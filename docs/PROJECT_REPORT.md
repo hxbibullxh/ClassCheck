@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Institution | MIU |
+| Institution | Mewar International University |
 | Course | MIU-SEN-301 — Mobile Application Development |
 | Group | Group 3 |
 | Project title | ClassCheck — QR-Based Smart Attendance with Proximity Verification |

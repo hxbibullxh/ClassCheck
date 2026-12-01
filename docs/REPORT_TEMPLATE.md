@@ -5,7 +5,7 @@
 > Replace all bracketed fields. Remove guidance notes before submission. Do not claim features or test results that do not exist in the final build.
 
 ## Cover page
-- Institution: [University]
+- Institution: Mewar International University
 - Faculty/Department: [Faculty / Department]
 - Course: MIU-SEN-301 — Mobile Application Development
 - Group: [Group]

@@ -167,7 +167,7 @@ The screenshots were captured from the running local build by `lecturer-portal/s
 | Genuine screenshots | `docs/screenshots/` |
 | Architecture diagram and ERD | `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/UML_AND_OOP.md` |
 | Demo run sheet | Sections 2 and 11 above |
-| Final academic report | `docs/PROJECT_REPORT.md` — Group 3 names and student IDs, MIU, and 1 December 2026 date filled |
+| Final academic report | `docs/PROJECT_REPORT.md` — Group 3 names and student IDs, Mewar International University, and 1 December 2026 date filled |
 | Individual contribution statements | Not supplied — team responsibility |
 
 ---
