@@ -870,6 +870,137 @@ async function main() {
     `actions=${actions.join(",")}`,
   );
 
+  // ------------------------------------------------------- venue anchoring
+  const originalClassroom = await rest(
+    "classrooms",
+    {
+      select: "id,name,latitude,longitude,default_radius_m,max_accuracy_m",
+      id: `eq.${SEED.classroom1}`,
+      limit: "1",
+    },
+    SERVICE,
+  );
+  const originalRow = Array.isArray(originalClassroom.body)
+    ? originalClassroom.body[0]
+    : null;
+
+  const venueNoAuth = await fn("set-classroom", { body: {} });
+  expect("V1", "set-classroom without a token is rejected", venueNoAuth, 401, "UNAUTHENTICATED");
+
+  const venueStudent = await fn("set-classroom", {
+    token: student1,
+    body: {
+      classroom_id: SEED.classroom1,
+      latitude: 9.0,
+      longitude: 7.5,
+      radius_m: 100,
+      max_accuracy_m: 50,
+    },
+  });
+  expect("V2", "a student cannot move the classroom", venueStudent, 403, "FORBIDDEN");
+
+  const venueBadLat = await fn("set-classroom", {
+    token: lecturer,
+    body: {
+      classroom_id: SEED.classroom1,
+      latitude: 95,
+      longitude: 7.5,
+      radius_m: 100,
+      max_accuracy_m: 50,
+    },
+  });
+  expect("V3", "an out-of-range latitude is rejected", venueBadLat, 400, "INVALID_REQUEST");
+
+  const venueBadRadius = await fn("set-classroom", {
+    token: lecturer,
+    body: {
+      classroom_id: SEED.classroom1,
+      latitude: 9.0,
+      longitude: 7.5,
+      radius_m: 5000,
+      max_accuracy_m: 50,
+    },
+  });
+  expect("V4", "an out-of-range radius is rejected", venueBadRadius, 400, "INVALID_REQUEST");
+
+  const venueBadClassroom = await fn("set-classroom", {
+    token: lecturer,
+    body: {
+      // A valid-shaped UUID for a classroom that does not exist.
+      classroom_id: "77777777-7777-4777-8777-000000000000",
+      latitude: 9.0,
+      longitude: 7.5,
+      radius_m: 100,
+      max_accuracy_m: 50,
+    },
+  });
+  expect(
+    "V5",
+    "an inactive classroom cannot be re-anchored",
+    venueBadClassroom,
+    404,
+    "CLASSROOM_NOT_FOUND",
+  );
+
+  const venueMoved = await fn("set-classroom", {
+    token: lecturer,
+    body: {
+      classroom_id: SEED.classroom1,
+      latitude: 9.011235,
+      longitude: 7.587205,
+      accuracy_m: 12,
+      radius_m: 1000,
+      max_accuracy_m: 250,
+    },
+  });
+  const venueBody = expect("V6", "a lecturer re-anchors the demo hall", venueMoved, 200);
+  check(
+    "V7",
+    "the response returns the new pin and thresholds",
+    venueBody?.data?.latitude === 9.011235 &&
+      venueBody?.data?.longitude === 7.587205 &&
+      venueBody?.data?.default_radius_m === 1000 &&
+      venueBody?.data?.max_accuracy_m === 250,
+  );
+
+  const venueAudit = await rest(
+    "audit_logs",
+    { select: "action", entity_id: `eq.${SEED.classroom1}` },
+    SERVICE,
+  );
+  const venueActions = Array.isArray(venueAudit.body)
+    ? venueAudit.body.map((row) => row.action)
+    : [];
+  check(
+    "V8",
+    "audit log records classroom_location_updated",
+    venueActions.includes("classroom_location_updated"),
+    `actions=${venueActions.join(",")}`,
+  );
+
+  if (originalRow) {
+    const restore = await request(`${API}/rest/v1/classrooms?id=eq.${SEED.classroom1}`, {
+      method: "PATCH",
+      key: SERVICE,
+      token: SERVICE,
+      headers: { Prefer: "return=minimal" },
+      body: {
+        latitude: originalRow.latitude,
+        longitude: originalRow.longitude,
+        default_radius_m: originalRow.default_radius_m,
+        max_accuracy_m: originalRow.max_accuracy_m,
+      },
+    });
+    check(
+      "V9",
+      "test harness restored the original classroom pin",
+      restore.status === 204,
+      `status=${restore.status}`,
+    );
+  } else {
+    check("V9", "test harness restored the original classroom pin", false, "no snapshot");
+  }
+
   // --------------------------------------------------------------- summary
   console.log(`\n${results.length - failed}/${results.length} checks passed.`);
   if (failed > 0) {

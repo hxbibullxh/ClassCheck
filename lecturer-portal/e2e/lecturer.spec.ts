@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
 import { getPreviewStatus } from "./helpers";
-
 test.describe("lecturer portal", () => {
   test("redirects unauthenticated visitors to sign-in", async ({ page }) => {
     await page.goto("/dashboard");
@@ -60,5 +59,25 @@ test.describe("lecturer portal", () => {
 
     await expect(page.getByText("Could not sign in")).toBeVisible();
     await expect(page).toHaveURL(/\/sign-in/);
+  });
+
+  test("anchors the demo hall from one device location reading", async ({ page }) => {
+    await page.goto("/sign-in");
+    await page.getByLabel("University email").fill("lecturer@classcheck.demo");
+    await page.getByLabel("Password").fill("ClassCheck#2026");
+    await page.getByRole("button", { name: "Sign in to the portal" }).click();
+
+    await expect(page).toHaveURL(/\/dashboard/);
+    await page.getByRole("link", { name: "Set hall location" }).click();
+    await expect(page).toHaveURL(/\/venue/);
+
+    await page.getByRole("button", { name: "Use my current location" }).click();
+    await expect(page.getByText(/±\d/)).toBeVisible({ timeout: 30_000 });
+
+    const save = page.getByRole("button", { name: "Set hall location" });
+    await expect(save).toBeEnabled();
+    await save.click();
+
+    await expect(page.getByText("Hall anchored")).toBeVisible();
   });
 });

@@ -225,6 +225,24 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start-local.ps1 `
   -RadiusM 1000 -MaxAccuracyM 250 -VenueName "Presentation venue"
 ```
 
+### One-tap venue anchor (recommended when the laptop is on the phone's hotspot)
+
+The laptop has no GPS; its Windows Location fix is a Wi-Fi estimate that degrades
+to region-level accuracy on a phone hotspot. When the laptop is tethered to the
+phone, anchor the hall from the phone instead — the phone is on the same spot as
+the laptop:
+
+1. Run the script as above (any options; the venue pin is corrected in the next step).
+2. On the **phone**, open the portal, sign in as the lecturer, and tap
+   **Set hall location** (or go straight to `/venue`).
+3. Tap **Use my current location**, confirm the reading is precise (±30 m or
+   better), adjust the radius if needed, and tap **Set hall location**.
+4. The register and every later check-in now measure distance against that pin.
+
+The page works on the laptop too, but only when the laptop has a good Windows
+Location fix. The phone's GPS is the trustworthy source; the reading is stored
+once as the hall's pin and audited, never as a student location.
+
 ### Phone setup (Android, offline LAN)
 
 1. Connect the phone to the **same Wi-Fi** as the laptop. Turn off mobile data if the phone prefers it.
@@ -254,7 +272,7 @@ The APK is built for the current LAN host. If you rerun the script after a netwo
 | Phone gets `ERR_CONNECTION_REFUSED` | Confirm the printed LAN IP, same subnet, and the Windows Firewall prompt. |
 | QR says expired | Press **Refresh code** on the session page. Codes last 5 minutes. |
 | APK says the link is invalid | You are using an APK from an older run; download the APK URL printed by the current script. |
-| `OUTSIDE_RADIUS` | The classroom does not match the phone. Rerun with the correct coordinates or increase `-RadiusM` (max 1000). |
+| `OUTSIDE_RADIUS` | The phone is outside the pin's radius. Re-anchor via the portal's **Set hall location** page on the phone, or rerun the script with the correct coordinates. |
 | `LOW_LOCATION_ACCURACY` | Move near a window or outdoors, or rerun with `-MaxAccuracyM 250`. |
 | Portal build fails offline | `node_modules` is missing; run `npm ci` once while online, then rerun. |
 | Gradle build fails offline | Gradle cache is incomplete; run once with `-AllowOnlineBuild`, then go back offline. |
@@ -355,7 +373,7 @@ If the phone has no Google Play Services, the Code Scanner may not open. Use the
 | Edge Functions return 503 | `docker restart supabase_edge_runtime_classcheck`, wait 10 s, retry. The startup script also restarts it after wiring the QR base. |
 | QR says expired | Press **Refresh code** on the session page. Codes last 5 minutes. |
 | APK says the link is invalid | You are using an APK from an older run; download the APK URL printed by the current script. |
-| `OUTSIDE_RADIUS` | The classroom does not match the phone. Rerun with the venue's coordinates or increase `-RadiusM` (max 1000). |
+| `OUTSIDE_RADIUS` | The phone is outside the pin's radius. Re-anchor via the portal's **Set hall location** page on the phone, or rerun the script with the venue's coordinates. |
 | `LOW_LOCATION_ACCURACY` | Move near a window or outdoors, or rerun with `-MaxAccuracyM 250`. |
 | Tunnel URL stops working | The laptop slept or a process stopped. Rerun the script; URLs and the APK download change. |
 | Portal works but the API does not | Check `https://<api-url>/auth/v1/health`; rerun the script if it is not 200. |

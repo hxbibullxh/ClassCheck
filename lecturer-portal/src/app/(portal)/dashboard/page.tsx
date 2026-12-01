@@ -6,6 +6,7 @@ import {
   CalendarClock,
   CalendarDays,
   CheckCheck,
+  MapPin,
   Plus,
   Users,
 } from "lucide-react";
@@ -89,13 +90,21 @@ export default async function DashboardPage() {
             and can be refreshed at any time.
           </p>
         </div>
-        <ButtonLink
-          href="/sessions/new"
-          className="shrink-0"
-          icon={<Plus className="h-4 w-4" aria-hidden="true" />}
-        >
-          Start a session
-        </ButtonLink>
+        <div className="flex shrink-0 gap-3">
+          <ButtonLink
+            href="/venue"
+            variant="secondary"
+            icon={<MapPin className="h-4 w-4" aria-hidden="true" />}
+          >
+            Set hall location
+          </ButtonLink>
+          <ButtonLink
+            href="/sessions/new"
+            icon={<Plus className="h-4 w-4" aria-hidden="true" />}
+          >
+            Start a session
+          </ButtonLink>
+        </div>
       </div>
 
       <div className="mt-7 grid grid-cols-2 gap-3 lg:grid-cols-4">

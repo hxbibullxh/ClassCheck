@@ -103,3 +103,9 @@
 **Status:** Accepted  
 **Decision:** Stop the Next.js process and leave Docker/Supabase running unless `-StopDocker` is passed.  
 **Reason:** Restarting the portal is the common action between rehearsals; stopping the database makes the next start slower and risks losing an in-progress demo session. Explicit opt-in for Docker avoids accidental data loss while still providing a clean shutdown.
+
+## ADR-018 — The venue anchor can be set from the lecturer's phone through the portal
+
+**Status:** Accepted (extends ADR-014)  
+**Decision:** Add a lecturer-portal page (`/venue`, backend function `set-classroom`) that takes one foreground location reading from the device that opened the page and re-anchors the demo classroom, with radius and accuracy thresholds, writing a `classroom_location_updated` audit entry. The reading is used once for the pin and is never stored as a student location.  
+**Reason:** The laptop has no GPS receiver, and on a phone hotspot Windows Location Services degrades to a region-level estimate (observed ±200 km), which mis-anchors the hall and makes genuine check-ins fail with `OUTSIDE_RADIUS`. When the laptop is tethered to the phone, the phone is co-located with the laptop, so the phone's GPS is the most accurate available anchor. Manual `-Latitude`/`-Longitude` and Windows Location Services remain as alternatives.

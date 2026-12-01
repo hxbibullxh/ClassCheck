@@ -41,6 +41,7 @@ Never send SQL errors, stack traces, secrets, token hashes or full roster inform
 | GET | `get-session-register?session_id=...` | Assigned lecturer/admin | Return register and summary |
 | GET | `export-session-csv?session_id=...` | Assigned lecturer/admin | Download CSV |
 | POST | `override-attendance` | Lecturer/admin, P1 | Audited exception with mandatory reason |
+| POST | `set-classroom` | Lecturer/admin | Re-anchor a classroom's location pin and thresholds; audited |
 
 ## 3. Create session
 
@@ -151,7 +152,23 @@ Success `201`:
 }
 ```
 
-## 7. Error codes
+## 7. Set classroom venue
+
+Request (authenticated lecturer or admin):
+```json
+{
+  "classroom_id": "uuid",
+  "latitude": 9.011235,
+  "longitude": 7.587205,
+  "accuracy_m": 12.0,
+  "radius_m": 1000,
+  "max_accuracy_m": 250
+}
+```
+
+Rules: authenticated staff; classroom must exist and be active; latitude −90–90; longitude −180–180; radius 10–1000 m; accuracy threshold 5–250 m. The reading's `accuracy_m` is optional metadata stored only in the audit log. The server updates the classroom pin and thresholds, writes a `classroom_location_updated` audit entry, and returns the updated row. The reading is never stored as a student location.
+
+## 8. Error codes
 
 | HTTP | Code | Meaning | Client guidance |
 |---:|---|---|---|
@@ -171,10 +188,10 @@ Success `201`:
 | 500 | `INTERNAL_ERROR` | Unexpected server failure | Show request ID and safe retry guidance |
 | 503 | `SERVICE_UNAVAILABLE` | Backend unavailable | Do not claim attendance; retry while session open |
 
-## 8. Lecturer register
+## 9. Lecturer register
 
 Return only records belonging to the requested session if the caller owns its course or is admin. Suggested response fields: student display name, registration number, username, status, checked-in server time, distance and accuracy. Do not return email or other unnecessary fields. Protect CSV export the same way.
 
-## 9. Idempotency and duplicate handling
+## 10. Idempotency and duplicate handling
 
 The client sends a UUID idempotency key for retry correlation, but the database unique constraint on `(session_id, student_id)` is the final duplicate guard. If a duplicate exists, return `409 ALREADY_RECORDED` and, where safe, its existing receipt. A retry after a network timeout must never create a second row.
