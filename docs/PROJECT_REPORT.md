@@ -1,18 +1,35 @@
 # ClassCheck — Final Project Report
 
-> **Submission note:** Replace every bracketed field before submission. Delete this note and the guidance lines. The technical content below is based on the implementation and test evidence in this repository. Do not add claims that are not supported by `docs/TEST_EVIDENCE.md`.
-
 ## Cover page
 
 | Field | Value |
 |---|---|
-| Institution | [University] |
-| Faculty / Department | [Faculty / Department] |
+| Institution | MIU |
 | Course | MIU-SEN-301 — Mobile Application Development |
+| Group | Group 3 |
 | Project title | ClassCheck — QR-Based Smart Attendance with Proximity Verification |
-| Team members | [Name — Registration Number] |
-| Lecturer / Supervisor | [Name] |
-| Submission date | [Date] |
+| Team members | 15 students — see the Group 3 list below |
+| Submission date | 1 December 2026 |
+
+### Group 3 — Team members
+
+| S/N | Student name | Student ID |
+|---:|---|---|
+| 1 | Rahama Enyojo Audu | MIUSTD2024205 |
+| 2 | Mohammed Ahmed Baiyee | MIUSTD2024135 |
+| 3 | Isaac Ebluba Ezijota | MIUSTD2024120 |
+| 4 | Ali Khalifa Ojodale | MIUSTD2024310 |
+| 5 | Habibullah Ibrahim Mohammed | MIUSTD2024066 |
+| 6 | Basiru Muhammad Bubuche | MIUSTD2024175 |
+| 7 | Haruna Abdul Basit | MIUSTD2024405 |
+| 8 | Musa Dangana Zakariya | MIUSTD02025161 |
+| 9 | Azeru Kelvin Ehiedu | MIUSTD2024229 |
+| 10 | Hirhyel Nadia Wakawa | MIUSTD2024146 |
+| 11 | Muhammad Shariff Bello | MIUSTD2024343 |
+| 12 | Tasiu Sumayyah | MIUSTD2024004 |
+| 13 | Abubakar Mukhtar | MIUSTD2024109 |
+| 14 | Ize-Omoruyi Osaruwa Eghosa | MIUSTD2024005 |
+| 15 | Umar Mudassir | MIUSTD2024352 |
 
 ---
 
@@ -465,7 +482,6 @@ The limitations are real. Roster identity is not authentication, GPS can be spoo
 7. Kotlin and Jetpack Compose documentation. JetBrains / Google.
 8. NIST. *Digital Identity Guidelines* (NIST SP 800-63) — used as background for the identity limitation discussion.
 9. Sinnott, R. W. “Virtues of the Haversine.” *Sky and Telescope*, 1984. (Haversine formula background.)
-10. [Add any institution-specific references required by the department.]
 
 ---
 

@@ -55,7 +55,7 @@ The lecture note Appendix A requests at least three related screens, validated i
 
 ## 5. Submission folder contents
 
-- Final PRD/report with team/lecturer/course details.
+- Final PRD/report with team/course details.
 - Source repository URL and commit/tag.
 - Android debug APK.
 - Lecturer portal deployment/local run instructions.
@@ -167,7 +167,7 @@ The screenshots were captured from the running local build by `lecturer-portal/s
 | Genuine screenshots | `docs/screenshots/` |
 | Architecture diagram and ERD | `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/UML_AND_OOP.md` |
 | Demo run sheet | Sections 2 and 11 above |
-| Final academic report | `docs/PROJECT_REPORT.md` — replace the bracketed institution/team fields |
+| Final academic report | `docs/PROJECT_REPORT.md` — Group 3 names and student IDs, MIU, and 1 December 2026 date filled |
 | Individual contribution statements | Not supplied — team responsibility |
 
 ---

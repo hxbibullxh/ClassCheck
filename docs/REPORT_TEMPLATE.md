@@ -8,9 +8,9 @@
 - Institution: [University]
 - Faculty/Department: [Faculty / Department]
 - Course: MIU-SEN-301 — Mobile Application Development
+- Group: [Group]
 - Project title: ClassCheck — QR-Based Smart Attendance with Proximity Verification
 - Team members: [Names and registration numbers]
-- Lecturer/Supervisor: [Name]
 - Submission date: [Date]
 
 ## Abstract
