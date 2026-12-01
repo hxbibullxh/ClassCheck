@@ -87,6 +87,6 @@ Do not tick boxes based on code generation alone. Run the relevant check first.
 - [x] Re-run the full automated suite after moving the classroom to the laptop venue. (Backend 68/68, Playwright 8/8, portal 23/23; the backend now reads the live classroom centre.)
 - [x] Record the physical-phone check-in evidence without overstating coverage. (Database row for `demo.student01` at `2026-11-30 07:36:43Z`; remaining device cases marked `PARTIAL`/`[!]`.)
 - [x] Initialize the git repository, audit ignored secrets, commit and create a bundle. (Commits on `main`; working tree clean; 182 tracked files; `.run/`, `.env.local`, `local.properties`, APKs, Supabase temp state and third-party `reference/` material excluded. Bundle: `ClassCheck_AI_Build_Package.bundle`; the final handoff message records its current SHA-256.)
-- [!] Push to a remote. (No remote configured and no GitHub CLI or credentials found on this machine. The local repository and bundle are ready; add a remote and push when credentials are available.)
+- [x] Push to a remote. (`main` pushed to <https://github.com/hxbibullxh/ClassCheck>; local and remote heads match at `6e2c02e`.)
 - [x] Fill the submission fields in `docs/PROJECT_REPORT.md`. (Group 3's 15 names/student IDs and the 1 December 2026 date are filled in; institution recorded as MIU; supervisor field omitted by request; the department-specific reference placeholder was removed.)
 - [x] Report pass/fail/blocked statuses and all remaining setup requirements. (Summary above; details in `docs/TEST_EVIDENCE.md` and the final handoff message.)
