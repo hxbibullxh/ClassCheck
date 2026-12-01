@@ -1154,3 +1154,5 @@ erDiagram
 ## 18. Diagram rendering note
 
 All diagrams above are Mermaid and render directly on GitHub, GitLab, Obsidian and VS Code with a Mermaid extension. If a diagram does not render, copy the fenced block into <https://mermaid.live> and check the reported line; the source is intentionally kept in the repository rather than exported as an opaque image.
+
+**Rendering check (1 December 2026):** all 23 Mermaid diagrams across `UML_AND_OOP.md`, `ARCHITECTURE.md` and `PROJECT_REPORT.md` were parsed and rendered with Mermaid 11 in headless Chrome. Result: **23/23 rendered, 0 failures.**

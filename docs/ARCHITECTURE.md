@@ -140,7 +140,7 @@ sequenceDiagram
   participant DB as PostgreSQL
   participant S as Student App/Web
   L->>E: Create/open session
-  E->>DB: Verify lecturer/course; create session
+  E->>DB: Verify lecturer/course, create session
   E->>DB: Store hash of random QR token + expiry
   E-->>L: Session + raw token once
   L-->>S: Display QR URL
