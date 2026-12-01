@@ -86,7 +86,7 @@ Do not tick boxes based on code generation alone. Run the relevant check first.
 - [x] Write the offline runbook, UML/OOP analysis, SDLC/lifecycle document and final report draft. (`docs/OFFLINE_RUNBOOK.md`, `docs/UML_AND_OOP.md`, `docs/SDLC_AND_LIFECYCLE.md`, `docs/PROJECT_REPORT.md`.)
 - [x] Re-run the full automated suite after moving the classroom to the laptop venue. (Backend 68/68, Playwright 8/8, portal 23/23; the backend now reads the live classroom centre.)
 - [x] Record the physical-phone check-in evidence without overstating coverage. (Database row for `demo.student01` at `2026-11-30 07:36:43Z`; remaining device cases marked `PARTIAL`/`[!]`.)
-- [ ] Initialize the git repository, audit ignored secrets, commit and create a bundle.
-- [!] Push to a remote. (No remote configured and no GitHub CLI or credentials found on this machine.)
+- [x] Initialize the git repository, audit ignored secrets, commit and create a bundle. (Commits on `main`; working tree clean; 182 tracked files; `.run/`, `.env.local`, `local.properties`, APKs, Supabase temp state and third-party `reference/` material excluded. Bundle: `ClassCheck_AI_Build_Package.bundle`; the final handoff message records its current SHA-256.)
+- [!] Push to a remote. (No remote configured and no GitHub CLI or credentials found on this machine. The local repository and bundle are ready; add a remote and push when credentials are available.)
 - [!] Fill the submission fields in `docs/PROJECT_REPORT.md`. (Institution, team names/registration numbers, supervisor, date and any department-specific references are only available from the team. The technical content is complete.)
 - [x] Report pass/fail/blocked statuses and all remaining setup requirements. (Summary above; details in `docs/TEST_EVIDENCE.md` and the final handoff message.)
