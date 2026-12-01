@@ -153,7 +153,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start-presentation.ps1
 
 The script starts Docker and the local Supabase stack, opens temporary Cloudflare tunnels, rebuilds the portal and APK against those URLs, checks the public endpoints, and prints the lecturer URL, APK download URL and classroom settings. Add `-CreateSession` for a direct student link or `-ResetDatabase` for a clean demo. Stop with `.\scripts\stop-presentation.ps1`.
 
-The public URL and the matching APK change on every restart. Install the APK printed by the latest run; an older APK rejects the new QR host. Full run sheet, phone steps and troubleshooting: [`docs/DEMO_AND_SUBMISSION.md`](docs/DEMO_AND_SUBMISSION.md), section 11.
+The public URL and the matching APK change on every restart. Install the APK printed by the latest run; an older APK rejects the new QR host. Full run sheet, phone steps and troubleshooting: [`docs/DEMO_AND_SUBMISSION.md`](docs/DEMO_AND_SUBMISSION.md), section 12.
 
 ## 6. Suggested demo flow
 

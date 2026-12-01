@@ -125,9 +125,9 @@ The checked-in seed deliberately stays synthetic. For the presentation, `scripts
 | APK size (offline LAN) | `12,550,450` bytes |
 | LAN startup/stop scripts | `scripts/start-local.ps1`, `scripts/stop-local.ps1`, `scripts/locate-windows.ps1` |
 | Offline runbook | `docs/OFFLINE_RUNBOOK.md` |
-| Backend integration (68/68, 1 Dec 2026) | `docs/test-evidence/backend-integration-2026-12-01.txt` (to be saved) |
-| Browser tests (8/8, 1 Dec 2026) | `docs/test-evidence/playwright-e2e-2026-12-01.log` (to be saved) |
-| Portal checks (1 Dec 2026) | `docs/test-evidence/portal-checks-2026-12-01.txt` (to be saved) |
+| Backend integration (68/68, 1 Dec 2026) | `docs/test-evidence/backend-integration-2026-12-01.txt` |
+| Browser tests (8/8, 1 Dec 2026) | `docs/test-evidence/playwright-e2e-2026-12-01.log` |
+| Portal checks (1 Dec 2026) | `docs/test-evidence/portal-checks-2026-12-01.txt` |
 | Debug APK (online presentation build, 29 Nov 2026) | historical; host-bound to that run's tunnel |
 | APK SHA-256 (online presentation, 29 Nov 2026) | `C5357FB9AE9FBFFDFED5A562F8E0071301AC4582047DEF3B8E01BFE6180E241C` |
 | Debug APK (default/emulator build, 23 Nov 2026) | `android-app/app/build/outputs/apk/debug/app-debug.apk` without `-P` properties |
