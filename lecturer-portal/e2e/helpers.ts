@@ -35,6 +35,15 @@ async function signIn(): Promise<string> {
 }
 
 /** Creates a live session through the real Edge Function, for the student flow. */
+/** Returns the public preview status for a QR link without consuming the token. */
+export async function getPreviewStatus(sessionId: string, qrToken: string): Promise<number> {
+  const response = await fetch(
+    `${API}/functions/v1/get-session-preview?session_id=${encodeURIComponent(sessionId)}&token=${encodeURIComponent(qrToken)}`,
+    { headers: { apikey: ANON } },
+  );
+  return response.status;
+}
+
 export async function createOpenSession(): Promise<{ sessionId: string; token: string }> {
   const token = await signIn();
   const now = Date.now();

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { getPreviewStatus } from "./helpers";
 
 test.describe("lecturer portal", () => {
   test("redirects unauthenticated visitors to sign-in", async ({ page }) => {
@@ -30,6 +31,19 @@ test.describe("lecturer portal", () => {
     await expect(page.getByText("Ada Demo")).toBeVisible();
     await expect(page.getByText("Bola Demo")).toBeVisible();
     await expect(page.getByText("Updates every 15 seconds")).toBeVisible();
+
+    // Regression: "Create and open now" used to inherit the form's rounded-up
+    // start time, so the QR was issued while the session was still in the
+    // future and every scan was rejected as SESSION_CLOSED for up to 5 minutes.
+    const sessionId = page.url().split("/").pop() ?? "";
+    const qrCookie = (await page.context().cookies()).find(
+      (cookie) => cookie.name === `cc_qr_${sessionId.replace(/-/g, "")}`,
+    );
+    expect(qrCookie, "the register should save the QR link in its cookie").toBeTruthy();
+    const qrUrl = (JSON.parse(decodeURIComponent(qrCookie?.value ?? "%7B%7D")) as { url?: string }).url ?? "";
+    const qrToken = new URL(qrUrl).searchParams.get("token") ?? "";
+    expect(qrToken).not.toBe("");
+    expect(await getPreviewStatus(sessionId, qrToken)).toBe(200);
 
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Close session" }).click();

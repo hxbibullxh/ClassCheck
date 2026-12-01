@@ -41,9 +41,13 @@ export async function createSessionAction(
   if (!UUID_RE.test(courseId)) fieldErrors.course_id = "Choose one of your courses.";
   if (!UUID_RE.test(classroomId)) fieldErrors.classroom_id = "Choose a classroom.";
 
-  const startsAt = new Date(startsRaw);
+  const submittedStartsAt = new Date(startsRaw);
   const endsAt = new Date(endsRaw);
-  if (!startsRaw || Number.isNaN(startsAt.getTime())) {
+  // "Create and open now" must be live immediately. The form's default start is
+  // rounded up to the next five-minute mark for scheduled drafts; reusing that
+  // future time here would reject scans until the clock reached it.
+  const startsAt = openNow ? new Date() : submittedStartsAt;
+  if (!startsRaw || Number.isNaN(submittedStartsAt.getTime())) {
     fieldErrors.starts_at = "Choose a valid start date and time.";
   }
   if (!endsRaw || Number.isNaN(endsAt.getTime())) {
